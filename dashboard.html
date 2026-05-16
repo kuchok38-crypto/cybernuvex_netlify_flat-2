@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberNuvex — Dashboard</title>
+<style>
+  @font-face{font-family:'KanitC';src:url('./Kanit-Regular.ttf') format('truetype')}
+  @font-face{font-family:'DMSansC';src:url('./DMSans-Black.ttf') format('truetype')}
+  @font-face{font-family:'NotoThaiC';src:url('./NotoSansThai-Regular.ttf') format('truetype')}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:#1e1e2e;--accent:#7c6af7;--accent2:#a78bfa;--glow:rgba(124,106,247,.35);--text:#e2e2f0;--muted:#6b6b8a;--danger:#f87171;--success:#4ade80}
+  body{background:var(--bg);color:var(--text);font-family:'KanitC',sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,247,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,247,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+  nav{background:rgba(22,22,31,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .nav-brand{font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent2),#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:flex;align-items:center;gap:10px}
+  .nav-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;-webkit-text-fill-color:initial}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .key-badge{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:12px;color:var(--muted);font-family:monospace;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .expiry-badge{font-size:12px;padding:5px 10px;border-radius:8px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);color:var(--success)}
+  .btn-logout{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);color:var(--danger);border-radius:8px;padding:6px 14px;font-family:'KanitC',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;text-decoration:none}
+  .btn-logout:hover{background:rgba(248,113,113,.2)}
+  main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+  .page-title{font-size:26px;font-weight:700;margin-bottom:6px}
+  .page-sub{color:var(--muted);font-size:14px;margin-bottom:36px;font-weight:300}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:24px;animation:fadeUp .5s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .card-title{font-size:16px;font-weight:600;margin-bottom:24px;display:flex;align-items:center;gap:8px;color:var(--accent2)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-group{display:flex;flex-direction:column;gap:8px}
+  .form-group.full{grid-column:1/-1}
+  label{font-size:13px;color:var(--muted)}
+  input{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:'KanitC',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,106,247,.15)}
+  input::placeholder{color:var(--muted);font-size:14px}
+  .btn-generate{background:linear-gradient(135deg,var(--accent),#6d5de8);border:none;border-radius:12px;padding:14px 28px;color:#fff;font-family:'KanitC',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px var(--glow);display:flex;align-items:center;gap:8px;margin-top:8px}
+  .btn-generate:hover{box-shadow:0 6px 28px var(--glow);transform:translateY(-1px)}
+  .btn-generate:active{transform:scale(.98)}
+  .btn-generate:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .msg{margin-top:16px;padding:12px 16px;border-radius:10px;font-size:14px;display:none}
+  .msg.error{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--danger)}
+  .msg.success{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--success)}
+  .msg.show{display:block;animation:fadeIn .3s ease}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  #resultSection{display:none;animation:fadeUp .5s ease both}
+  .result-wrap{text-align:center;padding:12px 0;overflow-x:auto}
+  #slipCanvas{max-width:100%;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+  .btn-download{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 22px;color:var(--text);font-family:'KanitC',sans-serif;font-size:14px;cursor:pointer;text-decoration:none;transition:all .2s;margin-top:16px}
+  .btn-download:hover{border-color:var(--accent);color:var(--accent2)}
+  @media(max-width:600px){.form-grid{grid-template-columns:1fr}.key-badge,.expiry-badge{display:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand"><div class="nav-icon">⚡</div>CyberNuvex</div>
+  <div class="nav-right">
+    <div class="key-badge" id="navKey">🔑 —</div>
+    <div class="expiry-badge" id="navExpiry" style="display:none"></div>
+    <a href="/index.html" class="btn-logout" onclick="sessionStorage.clear()">ออกจากระบบ</a>
+  </div>
+</nav>
+<main>
+  <div class="page-title">🧾 สร้างสลิปปลอม</div>
+  <div class="page-sub">กรอกข้อมูลด้านล่างเพื่อสร้างสลิปโอนเงิน KBank</div>
+  <div class="card">
+    <div class="card-title">📋 ข้อมูลการโอน</div>
+    <div class="form-grid">
+      <div class="form-group"><label>ชื่อผู้โอนเงิน</label><input type="text" id="transferName" placeholder="สมชาย ใจดี"></div>
+      <div class="form-group"><label>ชื่อผู้รับเงิน</label><input type="text" id="receiveName" placeholder="สมหญิง รักดี"></div>
+      <div class="form-group"><label>เบอร์โทรผู้โอน (10 หลัก)</label><input type="tel" id="userPhone" placeholder="0812345678" maxlength="10"></div>
+      <div class="form-group"><label>เบอร์โทรผู้รับ (10 หลัก)</label><input type="tel" id="receivePhone" placeholder="0898765432" maxlength="10"></div>
+      <div class="form-group full"><label>จำนวนเงิน (บาท)</label><input type="number" id="amount" placeholder="1000" min="1" max="9999999"></div>
+    </div>
+    <button class="btn-generate" id="genBtn" onclick="generateSlip()">
+      <span id="genText">✨ สร้างสลิป</span>
+      <div class="spinner" id="genSpinner"></div>
+    </button>
+    <div class="msg" id="genMsg"></div>
+  </div>
+  <div class="card" id="resultSection">
+    <div class="card-title">🖼 ผลลัพธ์</div>
+    <div class="result-wrap"><canvas id="slipCanvas"></canvas></div>
+    <div style="text-align:center">
+      <button class="btn-download" onclick="downloadSlip()">⬇ ดาวน์โหลดสลิป</button>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  if(sessionStorage.getItem('cn_auth')!=='1') location.href='/index.html';
+  const key=sessionStorage.getItem('cn_key')||'';
+  const expiry=sessionStorage.getItem('cn_expiry');
+  document.getElementById('navKey').textContent='🔑 '+key.substring(0,8)+'...';
+  if(expiry){
+    const d=new Date(parseInt(expiry));
+    document.getElementById('navExpiry').textContent='หมดอายุ: '+d.toLocaleDateString('th-TH');
+    document.getElementById('navExpiry').style.display='block';
+  }
+})();
+
+// ── โหลด font เข้า Canvas ──
+let fontsReady=false;
+async function loadFonts(){
+  if(fontsReady) return;
+  const f1=new FontFace('KanitC','url(./Kanit-Regular.ttf)');
+  const f2=new FontFace('DMSansC','url(./DMSans-Black.ttf)');
+  const f3=new FontFace('NotoThaiC','url(./NotoSansThai-Regular.ttf)');
+  const loaded=await Promise.all([f1.load(),f2.load(),f3.load()]);
+  loaded.forEach(f=>document.fonts.add(f));
+  await document.fonts.ready;
+  fontsReady=true;
+}
+
+// ── โหลดรูป slipnew.png ──
+function loadImage(src){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>res(img);
+    img.onerror=rej;
+    img.src=src;
+  });
+}
+
+// ── Helpers ──
+const THAI_M=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thaiDateTime(d){
+  // UTC+7
+  const b=new Date(d.getTime()+7*3600000);
+  const day=b.getUTCDate(), mon=THAI_M[b.getUTCMonth()+1], yr=b.getUTCFullYear();
+  const hh=String(b.getUTCHours()).padStart(2,'0');
+  const mm=String(b.getUTCMinutes()).padStart(2,'0');
+  const ss=String(b.getUTCSeconds()).padStart(2,'0');
+  return`${day} ${mon} ${yr} ${hh}:${mm}:${ss}`;
+}
+function censorLast(n){
+  const p=n.trim().split(' ');
+  if(p.length<2) return n;
+  const l=p[p.length-1];
+  p[p.length-1]=l[0]+'*'.repeat(Math.max(1,l.length-1));
+  return p.join(' ');
+}
+function maskPhone(p){return`${p.slice(0,2)}*-***-${p.slice(6)}`}
+function fmtMoney(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function randRef(){return'500'+Math.floor(Math.random()*90000000000+10000000000)}
+
+async function generateSlip(){
+  const btn=document.getElementById('genBtn'),sp=document.getElementById('genSpinner'),gt=document.getElementById('genText');
+  const transferName=document.getElementById('transferName').value.trim();
+  const receiveName=document.getElementById('receiveName').value.trim();
+  const userPhone=document.getElementById('userPhone').value.trim();
+  const receivePhone=document.getElementById('receivePhone').value.trim();
+  const amount=document.getElementById('amount').value.trim();
+
+  if(!transferName||!receiveName||!userPhone||!receivePhone||!amount){showMsg('กรุณากรอกข้อมูลให้ครบทุกช่อง','error');return}
+  if(userPhone.length!==10||receivePhone.length!==10||!/^\d+$/.test(userPhone)||!/^\d+$/.test(receivePhone)){showMsg('เบอร์โทรต้องเป็นตัวเลข 10 หลัก','error');return}
+
+  btn.disabled=true;sp.style.display='block';gt.textContent='กำลังโหลด...';
+  document.getElementById('genMsg').className='msg';
+
+  try{
+    await loadFonts();
+    gt.textContent='กำลังสร้าง...';
+
+    // โหลดรูป template
+    const img=await loadImage('./slipnew.png');
+    const W=img.naturalWidth;   // 1050
+    const H=img.naturalHeight;  // 1559
+
+    const canvas=document.getElementById('slipCanvas');
+    const ctx=canvas.getContext('2d');
+    canvas.width=W;
+    canvas.height=H;
+
+    // วาดรูป template ก่อน
+    ctx.drawImage(img,0,0,W,H);
+
+    // ── วางข้อความตามพิกัดต้นฉบับ Python ──
+    ctx.textBaseline='top';
+
+    // จำนวนเงิน (485,227) font DMSans-Black 60px สี (60,50,80)
+    ctx.font=`60px DMSansC, sans-serif`;
+    ctx.fillStyle='rgb(60,50,80)';
+    ctx.textAlign='left';
+    ctx.fillText(`${parseInt(amount).toLocaleString('en-US')}.00`,485,227);
+
+    // ชื่อผู้โอน (237,400) font Kanit 45px สี (50,50,50)
+    ctx.font=`45px KanitC, sans-serif`;
+    ctx.fillStyle='rgb(50,50,50)';
+    ctx.fillText(censorLast(transferName),237,400);
+
+    // ชื่อผู้รับ (237,670)
+    ctx.fillText(receiveName,237,670);
+
+    // เบอร์ผู้โอน (450,477) font Inter/NotoThai 40px สี (80,80,80)
+    ctx.font=`40px NotoThaiC, sans-serif`;
+    ctx.fillStyle='rgb(80,80,80)';
+    ctx.fillText(maskPhone(userPhone),450,477);
+
+    // เบอร์ผู้รับ (450,742)
+    ctx.fillText(maskPhone(receivePhone),450,742);
+
+    // วันที่เวลา (583,863) font NotoThai 38px สี (50,50,50)
+    ctx.font=`38px NotoThaiC, sans-serif`;
+    ctx.fillStyle='rgb(50,50,50)';
+    ctx.fillText(thaiDateTime(new Date()),583,863);
+
+    // เลขอ้างอิง (655,933)
+    ctx.fillText(randRef(),655,933);
+
+    // แสดงผล
+    document.getElementById('resultSection').style.display='block';
+    document.getElementById('resultSection').scrollIntoView({behavior:'smooth'});
+    showMsg('✓ สร้างสลิปสำเร็จ','success');
+
+  }catch(e){
+    showMsg('เกิดข้อผิดพลาด: '+e.message,'error');
+    console.error(e);
+  }finally{
+    btn.disabled=false;sp.style.display='none';gt.textContent='✨ สร้างสลิป';
+  }
+}
+
+function downloadSlip(){
+  const a=document.createElement('a');
+  a.download='kbank_slip.png';
+  a.href=document.getElementById('slipCanvas').toDataURL('image/png');
+  a.click();
+}
+function showMsg(text,type){
+  const el=document.getElementById('genMsg');
+  el.textContent=text;el.className='msg '+type+' show';
+}
+</script>
+</body>
+</html>

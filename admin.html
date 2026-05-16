@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberNuvex — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:#1e1e2e;
+    --accent:#f59e0b;--accent2:#fbbf24;--glow:rgba(245,158,11,.25);
+    --text:#e2e2f0;--muted:#6b6b8a;--danger:#f87171;--success:#4ade80;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Kanit',sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;
+    background-image:linear-gradient(rgba(245,158,11,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(245,158,11,.025) 1px,transparent 1px);
+    background-size:40px 40px;pointer-events:none}
+
+  /* ── LOGIN OVERLAY ── */
+  #loginOverlay{position:fixed;inset:0;background:var(--bg);z-index:999;
+    display:flex;align-items:center;justify-content:center}
+  .login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:48px 44px;width:100%;max-width:400px;
+    box-shadow:0 0 60px rgba(245,158,11,.06),0 20px 60px rgba(0,0,0,.5);
+    animation:cardIn .5s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  .logo-wrap{text-align:center;margin-bottom:36px}
+  .logo-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),#d97706);
+    border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
+    margin-bottom:14px;box-shadow:0 0 30px var(--glow);font-size:28px}
+  .logo-title{font-size:20px;font-weight:700;
+    background:linear-gradient(135deg,var(--accent2),#fcd34d);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .logo-sub{font-size:13px;color:var(--muted);margin-top:4px;font-weight:300}
+  .field-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .pw-wrap{position:relative;margin-bottom:20px}
+  .pw-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;color:var(--text);font-family:'Kanit',sans-serif;
+    font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+  .pw-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
+  .btn-login-admin{width:100%;background:linear-gradient(135deg,var(--accent),#d97706);
+    border:none;border-radius:12px;padding:15px;color:#fff;font-family:'Kanit',sans-serif;
+    font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;
+    box-shadow:0 4px 20px var(--glow)}
+  .btn-login-admin:hover{box-shadow:0 6px 28px var(--glow)}
+  .btn-login-admin:disabled{opacity:.6;cursor:not-allowed}
+  .login-err{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;
+    text-align:center;display:none;
+    background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--danger)}
+  .login-err.show{display:block;animation:fadeIn .3s ease}
+  .back-link{text-align:center;margin-top:20px;font-size:12px}
+  .back-link a{color:var(--muted);text-decoration:none;transition:color .2s}
+  .back-link a:hover{color:var(--accent2)}
+
+  /* ── NAV ── */
+  nav{background:rgba(22,22,31,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+    padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100}
+  .nav-brand{font-size:18px;font-weight:700;
+    background:linear-gradient(135deg,var(--accent2),#fcd34d);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    display:flex;align-items:center;gap:10px}
+  .nav-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),#d97706);
+    border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:14px;-webkit-text-fill-color:initial}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .btn-nav{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);
+    color:var(--danger);border-radius:8px;padding:6px 14px;font-family:'Kanit',sans-serif;
+    font-size:13px;cursor:pointer;transition:all .2s;text-decoration:none}
+  .btn-nav:hover{background:rgba(248,113,113,.2)}
+  .btn-nav-muted{background:none;border:1px solid var(--border);color:var(--muted);
+    border-radius:8px;padding:6px 14px;font-family:'Kanit',sans-serif;
+    font-size:13px;cursor:pointer;transition:all .2s;text-decoration:none}
+  .btn-nav-muted:hover{color:var(--text)}
+
+  /* ── MAIN ── */
+  main{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
+  .page-title{font-size:26px;font-weight:700;margin-bottom:4px}
+  .page-sub{color:var(--muted);font-size:14px;margin-bottom:32px;font-weight:300}
+
+  /* stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:22px 24px;animation:fadeUp .4s ease both}
+  .stat-card:nth-child(2){animation-delay:.05s}
+  .stat-card:nth-child(3){animation-delay:.1s}
+  .stat-label{font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  .stat-value{font-size:32px;font-weight:700}
+  .stat-value.yellow{color:var(--accent2)}
+  .stat-value.green{color:var(--success)}
+  .stat-value.red{color:var(--danger)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:32px;margin-bottom:24px;animation:fadeUp .5s ease both}
+  .card-title{font-size:15px;font-weight:600;margin-bottom:22px;
+    display:flex;align-items:center;gap:8px;color:var(--accent2)}
+
+  /* create form */
+  .create-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .fg{display:flex;flex-direction:column;gap:7px}
+  label{font-size:12px;color:var(--muted)}
+  input[type=text],input[type=number],input[type=password]{
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:11px 14px;color:var(--text);font-family:'Kanit',sans-serif;
+    font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
+  input::placeholder{color:var(--muted);font-size:13px}
+  #labelInput{width:190px}
+  #daysInput{width:110px}
+  .btn-create{background:linear-gradient(135deg,var(--accent),#d97706);border:none;
+    border-radius:10px;padding:11px 22px;color:#fff;font-family:'Kanit',sans-serif;
+    font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+    box-shadow:0 4px 16px var(--glow);white-space:nowrap}
+  .btn-create:hover{box-shadow:0 6px 24px var(--glow);transform:translateY(-1px)}
+  .btn-create:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+  /* new key banner */
+  #newKeyBanner{display:none;margin-top:18px;
+    background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);
+    border-radius:12px;padding:16px 20px;animation:fadeIn .3s ease}
+  .new-key-label{font-size:12px;color:var(--success);margin-bottom:8px}
+  .new-key-row{display:flex;align-items:center;gap:12px}
+  .new-key-val{font-family:monospace;font-size:14px;color:var(--text);
+    background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:8px 14px;flex:1;word-break:break-all;letter-spacing:.5px}
+  .btn-copy{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:8px 14px;color:var(--text);font-family:'Kanit',sans-serif;font-size:13px;
+    cursor:pointer;transition:all .2s;white-space:nowrap}
+  .btn-copy:hover{border-color:var(--accent);color:var(--accent2)}
+  .btn-copy.copied{border-color:var(--success);color:var(--success)}
+
+  /* msg banner */
+  .msg-banner{padding:10px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+  .msg-banner.error{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--danger)}
+  .msg-banner.success{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--success)}
+  .msg-banner.show{display:block;animation:fadeIn .3s ease}
+
+  /* table */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  thead th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+    padding:0 16px 14px;text-align:left;font-weight:400;border-bottom:1px solid var(--border)}
+  tbody tr{border-bottom:1px solid rgba(30,30,46,.6);transition:background .15s}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  tbody td{padding:14px 16px;font-size:14px}
+  .key-mono{font-family:monospace;font-size:13px;color:var(--accent2);
+    background:rgba(245,158,11,.08);padding:4px 10px;border-radius:6px;letter-spacing:.5px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px}
+  .badge.active{background:rgba(74,222,128,.1);color:var(--success);border:1px solid rgba(74,222,128,.2)}
+  .badge.expired{background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.2)}
+  .badge.never{background:rgba(107,107,138,.1);color:var(--muted);border:1px solid var(--border)}
+  .btn-del{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.15);
+    color:var(--danger);border-radius:8px;padding:5px 12px;font-family:'Kanit',sans-serif;
+    font-size:12px;cursor:pointer;transition:all .2s}
+  .btn-del:hover{background:rgba(248,113,113,.22)}
+  .empty-state{text-align:center;padding:48px;color:var(--muted);font-size:14px}
+
+  /* change password */
+  .change-pw-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  #newPwInput{width:220px}
+
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @media(max-width:640px){
+    .stats-grid{grid-template-columns:1fr 1fr}
+    .create-row,.change-pw-row{flex-direction:column}
+    #labelInput,#daysInput,#newPwInput{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN OVERLAY ── -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="logo-wrap">
+      <div class="logo-icon">🛡</div>
+      <div class="logo-title">Admin Panel</div>
+      <div class="logo-sub">CyberNuvex — จัดการคีย์</div>
+    </div>
+    <div class="field-label">รหัสผ่านแอดมิน</div>
+    <div class="pw-wrap">
+      <input type="password" id="pwInput" placeholder="••••••••" autocomplete="off">
+    </div>
+    <button class="btn-login-admin" id="loginAdminBtn" onclick="adminLogin()">เข้าสู่ระบบแอดมิน</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="back-link"><a href="/index.html">← กลับหน้าหลัก</a></div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-brand"><div class="nav-icon">🛡</div>Admin Panel</div>
+  <div class="nav-right">
+    <a href="/index.html" class="btn-nav-muted">← หน้าหลัก</a>
+    <button class="btn-nav" onclick="adminLogout()">ออกจากระบบ</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-title">🔑 จัดการ Access Keys</div>
+  <div class="page-sub">สร้าง ดู และลบคีย์สำหรับเข้าใช้งานระบบ</div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-value yellow" id="statTotal">0</div></div>
+    <div class="stat-card"><div class="stat-label">ใช้งานได้</div><div class="stat-value green" id="statActive">0</div></div>
+    <div class="stat-card"><div class="stat-label">หมดอายุ</div><div class="stat-value red" id="statExpired">0</div></div>
+  </div>
+
+  <!-- CREATE KEY -->
+  <div class="card">
+    <div class="card-title">✨ สร้างคีย์ใหม่</div>
+    <div class="msg-banner" id="createMsg"></div>
+    <div class="create-row">
+      <div class="fg">
+        <label>ชื่อ / Label (ไม่บังคับ)</label>
+        <input type="text" id="labelInput" placeholder="เช่น VIP Member">
+      </div>
+      <div class="fg">
+        <label>จำนวนวัน (ว่าง = ไม่มีวันหมดอายุ)</label>
+        <input type="number" id="daysInput" placeholder="30" min="1">
+      </div>
+      <button class="btn-create" id="createBtn" onclick="createKey()">+ สร้างคีย์</button>
+    </div>
+    <div id="newKeyBanner">
+      <div class="new-key-label">✓ สร้างคีย์สำเร็จ — คัดลอกและส่งให้ผู้ใช้</div>
+      <div class="new-key-row">
+        <div class="new-key-val" id="newKeyVal"></div>
+        <button class="btn-copy" id="copyBtn" onclick="copyKey()">📋 คัดลอก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEYS TABLE -->
+  <div class="card">
+    <div class="card-title">
+      📋 รายการคีย์ทั้งหมด
+      <span style="margin-left:auto">
+        <button onclick="renderTable()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;font-family:'Kanit',sans-serif;">🔄 รีเฟรช</button>
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Key</th><th>Label</th><th>สถานะ</th><th>วันหมดอายุ</th><th>ใช้งานล่าสุด</th><th></th>
+        </tr></thead>
+        <tbody id="keysBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD -->
+  <div class="card">
+    <div class="card-title">🔐 เปลี่ยนรหัสผ่านแอดมิน</div>
+    <div class="msg-banner" id="pwMsg"></div>
+    <div class="change-pw-row">
+      <div class="fg">
+        <label>รหัสผ่านใหม่</label>
+        <input type="password" id="newPwInput" placeholder="รหัสผ่านใหม่">
+      </div>
+      <div class="fg">
+        <label>ยืนยันรหัสผ่าน</label>
+        <input type="password" id="confirmPwInput" placeholder="ยืนยันอีกครั้ง">
+      </div>
+      <button class="btn-create" onclick="changePassword()">💾 บันทึก</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Storage keys ──
+const KEYS_KEY   = 'cn_keys';
+const PASS_KEY   = 'cn_admin_pw';
+const AUTH_KEY   = 'cn_admin_auth';
+const DEFAULT_PW = 'admin1234';
+
+// ── Init admin password if not set ──
+function getAdminPw(){ return localStorage.getItem(PASS_KEY) || DEFAULT_PW; }
+
+// ── Login ──
+document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});
+function adminLogin(){
+  const pw=document.getElementById('pwInput').value;
+  const btn=document.getElementById('loginAdminBtn');
+  btn.disabled=true;btn.textContent='กำลังตรวจสอบ...';
+  setTimeout(()=>{
+    if(pw===getAdminPw()){
+      sessionStorage.setItem(AUTH_KEY,'1');
+      document.getElementById('loginOverlay').style.display='none';
+      renderTable();
+    }else{
+      const err=document.getElementById('loginErr');
+      err.textContent='รหัสผ่านไม่ถูกต้อง';err.className='login-err show';
+      btn.disabled=false;btn.textContent='เข้าสู่ระบบแอดมิน';
+    }
+  },300);
+}
+function adminLogout(){
+  sessionStorage.removeItem(AUTH_KEY);
+  document.getElementById('loginOverlay').style.display='flex';
+  document.getElementById('pwInput').value='';
+}
+
+// ── Auto-show if already authed in session ──
+if(sessionStorage.getItem(AUTH_KEY)==='1'){
+  document.getElementById('loginOverlay').style.display='none';
+  setTimeout(renderTable,0);
+}
+
+// ── Key helpers ──
+function loadKeys(){ return JSON.parse(localStorage.getItem(KEYS_KEY)||'{}'); }
+function saveKeys(k){ localStorage.setItem(KEYS_KEY,JSON.stringify(k)); }
+function genKey(){
+  const arr=new Uint8Array(18);crypto.getRandomValues(arr);
+  return btoa(String.fromCharCode(...arr)).replace(/[+/=]/g,'').substring(0,22);
+}
+
+// ── Create key ──
+function createKey(){
+  const label=document.getElementById('labelInput').value.trim();
+  const days=document.getElementById('daysInput').value.trim();
+  const btn=document.getElementById('createBtn');
+  btn.disabled=true;btn.textContent='กำลังสร้าง...';
+
+  const keys=loadKeys();
+  const newKey=genKey();
+  const expiresAt=days!==''? Date.now()+parseInt(days)*864e5 : null;
+  keys[newKey]={label,created_at:new Date().toISOString(),expires_at:expiresAt,last_used:null};
+  saveKeys(keys);
+
+  document.getElementById('newKeyVal').textContent=newKey;
+  document.getElementById('newKeyBanner').style.display='block';
+  document.getElementById('copyBtn').textContent='📋 คัดลอก';
+  document.getElementById('copyBtn').classList.remove('copied');
+  document.getElementById('labelInput').value='';
+  document.getElementById('daysInput').value='';
+  showMsg('createMsg','✓ สร้างคีย์สำเร็จ','success');
+  renderTable();
+
+  btn.disabled=false;btn.textContent='+ สร้างคีย์';
+}
+
+// ── Render table ──
+function renderTable(){
+  const keys=loadKeys();
+  const now=Date.now();
+  const arr=Object.entries(keys).map(([k,v])=>({key:k,...v}));
+  arr.sort((a,b)=>(a.expires_at||9e15)-(b.expires_at||9e15));
+
+  const total=arr.length;
+  const expired=arr.filter(k=>k.expires_at&&now>k.expires_at).length;
+  const active=total-expired;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statActive').textContent=active;
+  document.getElementById('statExpired').textContent=expired;
+
+  const tbody=document.getElementById('keysBody');
+  if(!arr.length){
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty-state">ยังไม่มีคีย์ในระบบ</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=arr.map(k=>{
+    const isExpired=k.expires_at&&now>k.expires_at;
+    const expiryStr=k.expires_at
+      ? new Date(k.expires_at).toLocaleDateString('th-TH',{day:'2-digit',month:'short',year:'numeric'})+' '+new Date(k.expires_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})
+      : 'ไม่มีวันหมดอายุ';
+    const lastUsed=k.last_used
+      ? new Date(k.last_used).toLocaleDateString('th-TH')+' '+new Date(k.last_used).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})
+      : 'ยังไม่เคยใช้';
+    const badge=isExpired
+      ? '<span class="badge expired">หมดอายุ</span>'
+      : k.expires_at===null
+        ? '<span class="badge never">ไม่มีวันหมดอายุ</span>'
+        : '<span class="badge active">ใช้งานได้</span>';
+    return`<tr id="row-${k.key}">
+      <td><span class="key-mono">${k.key.substring(0,8)}...${k.key.slice(-4)}</span></td>
+      <td style="color:var(--muted);font-size:13px">${k.label||'—'}</td>
+      <td>${badge}</td>
+      <td style="font-size:13px;color:${isExpired?'var(--danger)':'var(--text)'}">${expiryStr}</td>
+      <td style="font-size:12px;color:var(--muted)">${lastUsed}</td>
+      <td><button class="btn-del" onclick="deleteKey('${k.key}')">🗑 ลบ</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Delete key ──
+function deleteKey(key){
+  if(!confirm('ต้องการลบคีย์นี้ใช่ไหม?\n'+key)) return;
+  const keys=loadKeys();
+  delete keys[key];
+  saveKeys(keys);
+  renderTable();
+}
+
+// ── Copy key ──
+function copyKey(){
+  navigator.clipboard.writeText(document.getElementById('newKeyVal').textContent).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='✓ คัดลอกแล้ว';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 คัดลอก';btn.classList.remove('copied')},2000);
+  });
+}
+
+// ── Change password ──
+function changePassword(){
+  const np=document.getElementById('newPwInput').value;
+  const cp=document.getElementById('confirmPwInput').value;
+  if(!np){showMsg('pwMsg','กรุณากรอกรหัสผ่านใหม่','error');return}
+  if(np!==cp){showMsg('pwMsg','รหัสผ่านไม่ตรงกัน','error');return}
+  if(np.length<4){showMsg('pwMsg','รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร','error');return}
+  localStorage.setItem(PASS_KEY,np);
+  document.getElementById('newPwInput').value='';
+  document.getElementById('confirmPwInput').value='';
+  showMsg('pwMsg','✓ เปลี่ยนรหัสผ่านสำเร็จ','success');
+}
+
+// ── Show msg ──
+function showMsg(id,text,type){
+  const el=document.getElementById(id);
+  el.textContent=text;el.className='msg-banner '+type+' show';
+  setTimeout(()=>el.className='msg-banner',4000);
+}
+</script>
+</body>
+</html>
